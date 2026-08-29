@@ -288,7 +288,9 @@ int addOK(int x, int y) {
  *   Rating: 4
  */
 int logicalNeg(int x) {
-  return 2;
+  int firstBit=x>>31;
+  int CompFirstBit=(~x+1)>>31;
+  return (firstBit|CompFirstBit) +1;
 }
 /*
  * bitCount - returns count of number of 1's in word
