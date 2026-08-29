@@ -313,7 +313,11 @@ int bitCount(int x) {
  *   Rating: 4
  */
 int isPower2(int x) {
-  return 2;
+  int nonZero= !!x;
+  int pos= !(x>>31);
+  int oneBit= !(x&(x+ (~1+1)));
+  return pos&nonZero&oneBit ;
+  
 }
 /*
  * satAdd - adds two numbers but when positive overflow occurs, returns
