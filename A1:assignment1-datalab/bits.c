@@ -166,7 +166,9 @@ int isTmax(int x) {
  *   Rating: 2
  */
 int allOddBits(int x) {
-  return 2;
+  int mask = 0xAA | (0xAA<<8);
+  mask = mask|(mask<<16);
+  return !((x&mask)^mask);
 }
 /*
  * negate - return -x
@@ -187,7 +189,8 @@ int negate(int x) {
  *   Rating: 2
  */
 int getByte(int x, int n) {
-  return 2;
+  int ans= (x>>(n<<3))&0xFF;
+  return ans;
 }
 /*
  * dividePower2 - Compute x/(2^n), for 0 <= n <= 30
@@ -198,6 +201,7 @@ int getByte(int x, int n) {
  *   Rating: 2
  */
 int dividePower2(int x, int n) {
+
   return 2;
 }
 /*
