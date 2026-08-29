@@ -213,7 +213,7 @@ int dividePower2(int x, int n) {
  *  Rating: 2
  */
 int sign(int x) {
-  return 2;
+  return (!!x) | (x>>31);
 }
 /*
  * isAsciiDigit - return 1 if 0x30 <= x <= 0x39 (ASCII codes for characters '0' to '9')
