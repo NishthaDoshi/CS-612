@@ -268,7 +268,10 @@ int isLessOrEqual(int x, int y) {
  *   Rating: 3
  */
 int logicalShift(int x, int n) {
-  return 2;
+  
+  int mask = ~(((1 << 31) >> n) << 1);
+  return (x >> n) & mask;
+
 }
 /*
  * addOK - Determine if can compute x+y without overflow
