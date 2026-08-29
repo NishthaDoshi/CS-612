@@ -228,7 +228,14 @@ int sign(int x) {
  *   Rating: 3
  */
 int isAsciiDigit(int x) {
-  return 2;
+  // bits should be more than 30
+  int low= x+ (~0x30 +1);
+  // bits should be less than 39
+  int up= 0x39 + (~x+1);
+  low= low>>31;
+  up= up>>31;
+  // if any up or low is negative, the condition is not satisfied
+  return (!up & !low);
 }
 /*
  * conditional - same as x ? y : z
