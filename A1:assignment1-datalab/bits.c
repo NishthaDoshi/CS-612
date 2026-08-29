@@ -201,8 +201,11 @@ int getByte(int x, int n) {
  *   Rating: 2
  */
 int dividePower2(int x, int n) {
-
-  return 2;
+  int bias = (1<<n) -1;
+  // bias only to be added to negative numbers
+  bias = (x>>31)&bias;
+  bias = x+bias;
+  return (bias>>n);
 }
 /*
  * sign - return 1 if positive, 0 if zero, and -1 if negative
