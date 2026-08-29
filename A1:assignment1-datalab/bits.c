@@ -282,7 +282,15 @@ int logicalShift(int x, int n) {
  *   Rating: 3
  */
 int addOK(int x, int y) {
-  return 2;
+  int sx = x >> 31;
+  int sy = y >> 31;
+  int sum = x + y;
+  int ss = sum >> 31;
+  // overflow if x and y have same sign bits, but 
+  // sum and diffrent sign bit
+  // then overflow has occured
+  int overflow = (!(sx ^ sy)) & (sx ^ ss);
+  return !overflow;
 }
 /*
  * logicalNeg - implement the ! operator, using all of
