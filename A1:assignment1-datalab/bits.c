@@ -257,7 +257,12 @@ int conditional(int x, int y, int z) {
  *   Rating: 3
  */
 int isLessOrEqual(int x, int y) {
-  return 2;
+
+    int diffSign = (x>>31)^(y>>31);
+    int diff = y+(~x + 1);
+    int same = !(diff >> 31);
+    int diffRes = (x>>31) & 1;
+    return (diffSign & diffRes) | (~diffSign & same);
 }
 /*
  * logicalShift - shift x to the right by n, using a logical shift
