@@ -346,7 +346,15 @@ int isPower2(int x) {
  *   Rating: 4
  */
 int satAdd(int x, int y) {
-  return 2;
+  int sum=x+y;
+  int sx=x>>31;
+  int sy=y>>31;
+  int ssum= sum>>31;
+  int overflow= (sx&sy& ~ssum)|(~sx & ~sy & ssum);
+  int Tmin=1<<31;
+  int Tmax= ~Tmin;
+  int satVal = (sx&Tmin) | (~sx & Tmax);
+  return (overflow&satVal) | (~overflow&sum) ;
 }
 
 /* howManyBits - return the minimum number of bits required to represent x in
