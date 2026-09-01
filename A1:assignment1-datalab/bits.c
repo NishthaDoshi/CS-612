@@ -151,7 +151,7 @@ int tmin(void) {
  */
 int isTmax(int x) {
   int ans= ~(x+1);
-  // if x is Tmax, x+1 = Tmin, thus Tmin = ~Tmin
+  // if x is Tmax, x+1 = Tmin, thus Tmax = ~Tmin
   // using xor check if both x and ans are equal.
   // but -1 also satisfies this
   int minusOne=!!(x+1);
@@ -201,7 +201,7 @@ int getByte(int x, int n) {
  *   Rating: 2
  */
 int dividePower2(int x, int n) {
-  int bias = (1<<n) -1;
+  int bias = (1<<n) +(~0);
   // bias only to be added to negative numbers
   bias = (x>>31)&bias;
   bias = x+bias;
@@ -318,7 +318,22 @@ int logicalNeg(int x) {
  *   Rating: 4
  */
 int bitCount(int x) {
-  return 2;
+  int m1 = 0x55 | (0x55<<8);
+  int m2 = 0x33 | (0x33<<8);
+  int m4 = 0x0F | (0x0F<<8);
+  int m8 = 0xFF | (0xFF<<16);
+  int m16= 0xFF | (0xFF<<8);
+  m1 = m1|(m1<<16);
+  m2 = m2|(m2<<16);
+  m4 = m4|(m4<<16);
+
+  // add pairs of bits, then pairs of pairs and it goes on
+  x = (x&m1) + ((x>>1)&m1);
+  x = (x&m2) + ((x>>2)&m2);
+  x = (x&m4) + ((x>>4)&m4);
+  x = (x&m8) + ((x>>8)&m8);
+  x = (x&m16) + ((x>>16)&m16);
+  return x;
 }
 /*
  * isPower2 - returns 1 if x is a power of 2, and 0 otherwise
@@ -349,12 +364,13 @@ int satAdd(int x, int y) {
   int sum=x+y;
   int sx=x>>31;
   int sy=y>>31;
-  int ssum= sum>>31;
-  int overflow= (sx&sy& ~ssum)|(~sx & ~sy & ssum);
+
+  int overflow= (sx&sy& ~(sum>>31))|(~sx & ~sy & (sum>>31));
   int Tmin=1<<31;
   int Tmax= ~Tmin;
   int satVal = (sx&Tmin) | (~sx & Tmax);
   return (overflow&satVal) | (~overflow&sum) ;
+  
 }
 
 /* howManyBits - return the minimum number of bits required to represent x in
@@ -370,5 +386,25 @@ int satAdd(int x, int y) {
  *  Rating: 4
  */
 int howManyBits(int x) {
-  return 0;
+  int b16,b8,b4,b2,b1,b0;
+  int sign= x>>31;
+  x = (sign&~x)|(~sign&x);
+  // binary search used for the position of highest 1 bit
+  b16= !!(x>>16)<<4;
+  x = x>>b16;
+
+  
+  b8= !!(x>>8)<<3;
+  x= x>>b8;
+  b4= !!(x>>4)<<2;
+  x= x>>b4;
+
+  b2= !!(x>>2)<<1;
+  x= x>>b2;
+  b1= !!(x>>1);
+  x= x>>b1;
+  b0= x;
+  
+
+  return b16+b8+b4+b2+b1+b0+1;
 }
