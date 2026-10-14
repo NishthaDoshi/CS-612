@@ -1,8 +1,8 @@
 /*
  * trans.c - CS612 Assignment 3, Part B: matrix transpose B = A^T
  *
- * Name:        <your name>
- * Roll number: <your roll number>
+ * Name:        Nishtha Doshi
+ * Roll number: 26250029
  *
  * Each transpose function must have a prototype of the form:
  *     void trans(int M, int N, int A[N][M], int B[M][N]);
@@ -30,7 +30,21 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
+    int ii, jj, i, j;
+
+    if (M == 48 && N == 48) {
+        for (ii = 0; ii < N; ii += 8)
+            for (jj = 0; jj < M; jj += 8)
+                for (i = ii; i < ii + 8; i++)
+                    for (j = jj; j < jj + 8; j++)
+                        B[j][i] = A[i][j];
+    } else {
+        for (i = 0; i < N; i++)
+            for (j = 0; j < M; j++)
+                B[j][i] = A[i][j];
+    }
 }
+
 
 /*
  * You may define and register more transpose functions below, to compare
