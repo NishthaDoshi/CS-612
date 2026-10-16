@@ -28,21 +28,41 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
  *     graded function by this string.
  */
 char transpose_submit_desc[] = "Transpose submission";
+
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
-    int ii, jj, i, j;
+    int block_row, row, col;
+    int a0, a1, a2, a3, a4, a5, a6, a7;
 
-    if (M == 48 && N == 48) {
-        for (ii = 0; ii < N; ii += 8)
-            for (jj = 0; jj < M; jj += 8)
-                for (i = ii; i < ii + 8; i++)
-                    for (j = jj; j < jj + 8; j++)
-                        B[j][i] = A[i][j];
-    } else {
-        for (i = 0; i < N; i++)
-            for (j = 0; j < M; j++)
-                B[j][i] = A[i][j];
+    /* Work on 8 rows of A at a time (a "stripe") */
+    for (block_row = 0; block_row + 8 <= N; block_row += 8) {
+        for (col = 0; col < M; col++) {
+            /* 1. Read 8 values going DOWN one column of A into locals */
+            a0 = A[block_row][col];
+            a1 = A[block_row + 1][col];
+            a2 = A[block_row + 2][col];
+            a3 = A[block_row + 3][col];
+            a4 = A[block_row + 4][col];
+            a5 = A[block_row + 5][col];
+            a6 = A[block_row + 6][col];
+            a7 = A[block_row + 7][col];
+
+            /* 2. Write them as 8 neighbours ALONG one row of B */
+            B[col][block_row]     = a0;
+            B[col][block_row + 1] = a1;
+            B[col][block_row + 2] = a2;
+            B[col][block_row + 3] = a3;
+            B[col][block_row + 4] = a4;
+            B[col][block_row + 5] = a5;
+            B[col][block_row + 6] = a6;
+            B[col][block_row + 7] = a7;
+        }
     }
+
+    /* Leftover rows that don't fill a stripe (only 73x59: 73 = 9*8 + 1) */
+    for (row = block_row; row < N; row++)
+        for (col = 0; col < M; col++)
+            B[col][row] = A[row][col];
 }
 
 
