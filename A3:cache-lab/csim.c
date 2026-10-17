@@ -29,6 +29,46 @@ static void usage(char *prog)
 {
     printf("Usage: %s [-hv] -s <s> -E <E> -b <b> -t <tracefile>\n", prog);
 }
+typedef struct {
+    int valid;
+    unsigned long tag;
+} line_t;
+
+static line_t *cache;
+static int hits = 0, misses = 0, evictions = 0;
+
+static void access_cache(unsigned long addr)
+{
+    unsigned long set = (addr >> b_bits) & (S - 1);
+    unsigned long tag = addr >> (s_bits + b_bits);
+    line_t *lines = &cache[set * E];
+    unsigned long i, victim = 0;
+    int found_invalid = 0;
+
+    for (i = 0; i < E; i++) {
+        if (lines[i].valid && lines[i].tag == tag) {
+            hits++;
+            if (verbose) printf(" hit");
+            return;
+        }
+    }
+    misses++;
+    if (verbose) printf(" miss");
+
+    for (i = 0; i < E; i++) {
+        if (!lines[i].valid) {
+            victim = i;
+            found_invalid = 1;
+            break;
+        }
+    }
+    if (!found_invalid) {
+        evictions++;
+        if (verbose) printf(" eviction");
+    }
+    lines[victim].valid = 1;
+    lines[victim].tag = tag;
+}
 
 int main(int argc, char *argv[])
 {
@@ -55,9 +95,11 @@ int main(int argc, char *argv[])
     S = 1UL << s;
     E = (unsigned long)e;
     B = 1UL << b;
-
-        printf("debug: S=%lu E=%lu B=%lu trace=%s\n", S, E, B, tracefile);  /* delete in step 4 */
-
+    cache = calloc(S * E, sizeof(line_t));
+    if (cache == NULL) {
+        fprintf(stderr, "calloc failed\n");
+        return 1;
+    }
     FILE *fp = fopen(tracefile, "r");
     if (fp == NULL) {
         perror(tracefile);
@@ -66,18 +108,30 @@ int main(int argc, char *argv[])
     char op;
     unsigned long addr;
     int size;
-    while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
-        if (op == 'I')
-            continue;                    /* data cache only */
-        // if (verbose)
-        //     printf("%c %lx,%d\n", op, addr, size);
-        unsigned long set = (addr >> b_bits) & (S - 1);
-        unsigned long tag = addr >> (s_bits + b_bits);
-        if (verbose)
-            printf("%c %lx,%d set=%lu tag=%lx\n", op, addr, size, set, tag);
-    }
-    fclose(fp);
+    // while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
+    //     if (op == 'I')
+    //         continue;                    /* data cache only */
+    //     // if (verbose)
+    //     //     printf("%c %lx,%d\n", op, addr, size);
+    //     unsigned long set = (addr >> b_bits) & (S - 1);
+    //     unsigned long tag = addr >> (s_bits + b_bits);
+    //     if (verbose)
+    //         printf("%c %lx,%d set=%lu tag=%lx\n", op, addr, size, set, tag);
+    // }
+       while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
+       if (op == 'I')
+           continue;
+       if (verbose)
+           printf("%c %lx,%d", op, addr, size);
+       access_cache(addr);
+       if (op == 'M')
+           access_cache(addr);          /* M = two accesses */
+       if (verbose)
+           printf("\n");
+   }
 
-    printSummary(0, 0, 0, 0, 0);
+    fclose(fp);
+    printSummary(hits, misses, evictions, 0, 0);
+    free(cache);
     return 0;
 }
