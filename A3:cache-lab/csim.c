@@ -69,8 +69,12 @@ int main(int argc, char *argv[])
     while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
         if (op == 'I')
             continue;                    /* data cache only */
+        // if (verbose)
+        //     printf("%c %lx,%d\n", op, addr, size);
+        unsigned long set = (addr >> b_bits) & (S - 1);
+        unsigned long tag = addr >> (s_bits + b_bits);
         if (verbose)
-            printf("%c %lx,%d\n", op, addr, size);
+            printf("%c %lx,%d set=%lu tag=%lx\n", op, addr, size, set, tag);
     }
     fclose(fp);
 
