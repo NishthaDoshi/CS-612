@@ -32,10 +32,12 @@ static void usage(char *prog)
 typedef struct {
     int valid;
     unsigned long tag;
+    unsigned long lru; 
 } line_t;
 
 static line_t *cache;
 static int hits = 0, misses = 0, evictions = 0;
+static unsigned long clock_tick = 0;
 
 static void access_cache(unsigned long addr)
 {
@@ -44,10 +46,12 @@ static void access_cache(unsigned long addr)
     line_t *lines = &cache[set * E];
     unsigned long i, victim = 0;
     int found_invalid = 0;
+    clock_tick++;
 
     for (i = 0; i < E; i++) {
         if (lines[i].valid && lines[i].tag == tag) {
             hits++;
+            lines[i].lru = clock_tick;
             if (verbose) printf(" hit");
             return;
         }
@@ -61,6 +65,8 @@ static void access_cache(unsigned long addr)
             found_invalid = 1;
             break;
         }
+        if (lines[i].lru < lines[victim].lru) 
+            victim = i;
     }
     if (!found_invalid) {
         evictions++;
@@ -68,6 +74,7 @@ static void access_cache(unsigned long addr)
     }
     lines[victim].valid = 1;
     lines[victim].tag = tag;
+    lines[victim].lru = clock_tick;
 }
 
 int main(int argc, char *argv[])
@@ -103,21 +110,12 @@ int main(int argc, char *argv[])
     FILE *fp = fopen(tracefile, "r");
     if (fp == NULL) {
         perror(tracefile);
+        free(cache); 
         return 1;
     }
     char op;
     unsigned long addr;
     int size;
-    // while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
-    //     if (op == 'I')
-    //         continue;                    /* data cache only */
-    //     // if (verbose)
-    //     //     printf("%c %lx,%d\n", op, addr, size);
-    //     unsigned long set = (addr >> b_bits) & (S - 1);
-    //     unsigned long tag = addr >> (s_bits + b_bits);
-    //     if (verbose)
-    //         printf("%c %lx,%d set=%lu tag=%lx\n", op, addr, size, set, tag);
-    // }
        while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
        if (op == 'I')
            continue;
