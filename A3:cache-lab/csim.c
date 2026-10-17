@@ -4,8 +4,17 @@
  * Name:        Nishtha Doshi
  * Roll number: 26250029
  *
- * Design: (to be filled in once the simulator works)
+ * Replace this comment with a short description of your design: how you
+ * store the sets and lines, how you choose the LRU victim, and how you track
+ * dirty lines.
  */
+// #include "cachelab.h"
+
+// int main(int argc, char *argv[])
+// {
+//     printSummary(0, 0, 0, 0, 0);
+//     return 0;
+// }
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +56,24 @@ int main(int argc, char *argv[])
     E = (unsigned long)e;
     B = 1UL << b;
 
-    printf("debug: S=%lu E=%lu B=%lu trace=%s\n", S, E, B, tracefile);
+        printf("debug: S=%lu E=%lu B=%lu trace=%s\n", S, E, B, tracefile);  /* delete in step 4 */
+
+    FILE *fp = fopen(tracefile, "r");
+    if (fp == NULL) {
+        perror(tracefile);
+        return 1;
+    }
+    char op;
+    unsigned long addr;
+    int size;
+    while (fscanf(fp, " %c %lx,%d", &op, &addr, &size) == 3) {
+        if (op == 'I')
+            continue;                    /* data cache only */
+        if (verbose)
+            printf("%c %lx,%d\n", op, addr, size);
+    }
+    fclose(fp);
+
     printSummary(0, 0, 0, 0, 0);
     return 0;
 }
