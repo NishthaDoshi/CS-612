@@ -31,6 +31,7 @@ static void usage(char *prog)
 }
 typedef struct {
     int valid;
+    int dirty;
     unsigned long tag;
     unsigned long lru; 
 } line_t;
@@ -38,8 +39,9 @@ typedef struct {
 static line_t *cache;
 static int hits = 0, misses = 0, evictions = 0;
 static unsigned long clock_tick = 0;
+static unsigned long dirty_evicted = 0; 
 
-static void access_cache(unsigned long addr)
+static void access_cache(unsigned long addr, int is_store)
 {
     unsigned long set = (addr >> b_bits) & (S - 1);
     unsigned long tag = addr >> (s_bits + b_bits);
@@ -52,6 +54,8 @@ static void access_cache(unsigned long addr)
         if (lines[i].valid && lines[i].tag == tag) {
             hits++;
             lines[i].lru = clock_tick;
+            if (is_store)
+                lines[i].dirty = 1;
             if (verbose) printf(" hit");
             return;
         }
@@ -71,10 +75,15 @@ static void access_cache(unsigned long addr)
     if (!found_invalid) {
         evictions++;
         if (verbose) printf(" eviction");
+        if (lines[victim].dirty) {
+            dirty_evicted += B;
+            if (verbose) printf(" writeback");
+        }
     }
     lines[victim].valid = 1;
     lines[victim].tag = tag;
     lines[victim].lru = clock_tick;
+    lines[victim].dirty = is_store ? 1 : 0;
 }
 
 int main(int argc, char *argv[])
@@ -121,15 +130,27 @@ int main(int argc, char *argv[])
            continue;
        if (verbose)
            printf("%c %lx,%d", op, addr, size);
-       access_cache(addr);
-       if (op == 'M')
-           access_cache(addr);          /* M = two accesses */
+       if (op == 'L') {                 
+            access_cache(addr, 0);
+       } else if (op == 'S') {
+            access_cache(addr, 1);
+        } else if (op == 'M') {
+            access_cache(addr, 0); 
+            access_cache(addr, 1);       
+        }       
        if (verbose)
            printf("\n");
    }
 
     fclose(fp);
-    printSummary(hits, misses, evictions, 0, 0);
+    
+    unsigned long dirty_in_cache = 0;
+    unsigned long j;
+    for (j = 0; j < S * E; j++)
+        if (cache[j].valid && cache[j].dirty)
+            dirty_in_cache += B;
+
+    printSummary(hits, misses, evictions, dirty_in_cache, dirty_evicted);
     free(cache);
     return 0;
 }
