@@ -87,6 +87,44 @@ void trans(int M, int N, int A[N][M], int B[M][N])
     }
 }
 
+/* Variant 1: classic 8x8 blocking, copying straight from A to B */
+char trans_block8_desc[] = "8x8 blocking";
+void trans_block8(int M, int N, int A[N][M], int B[M][N])
+{
+    int ii, jj, i, j;
+
+    for (ii = 0; ii < N; ii += 8)
+        for (jj = 0; jj < M; jj += 8)
+            for (i = ii; i < ii + 8 && i < N; i++)
+                for (j = jj; j < jj + 8 && j < M; j++)
+                    B[j][i] = A[i][j];
+}
+
+/* Variant 2: 4-row stripes, same idea as the final version but 4 rows at a time */
+char trans_stripe4_desc[] = "4-row stripes";
+void trans_stripe4(int M, int N, int A[N][M], int B[M][N])
+{
+    int block_row, row, col;
+    int a0, a1, a2, a3;
+
+    for (block_row = 0; block_row + 4 <= N; block_row += 4) {
+        for (col = 0; col < M; col++) {
+            a0 = A[block_row][col];
+            a1 = A[block_row + 1][col];
+            a2 = A[block_row + 2][col];
+            a3 = A[block_row + 3][col];
+
+            B[col][block_row]     = a0;
+            B[col][block_row + 1] = a1;
+            B[col][block_row + 2] = a2;
+            B[col][block_row + 3] = a3;
+        }
+    }
+    for (row = block_row; row < N; row++)
+        for (col = 0; col < M; col++)
+            B[col][row] = A[row][col];
+}
+
 /*
  * registerFunctions - Registers your transpose functions with test-trans.
  *     At run time, test-trans evaluates every registered function and
@@ -100,6 +138,9 @@ void registerFunctions()
 
     /* Register any additional transpose functions */
     registerTransFunction(trans, trans_desc);
+    registerTransFunction(trans_block8, trans_block8_desc);
+    registerTransFunction(trans_stripe4, trans_stripe4_desc);
+
 }
 
 /*
