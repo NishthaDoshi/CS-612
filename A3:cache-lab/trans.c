@@ -138,8 +138,8 @@ void registerFunctions()
 
     /* Register any additional transpose functions */
     registerTransFunction(trans, trans_desc);
-    registerTransFunction(trans_block8, trans_block8_desc);
-    registerTransFunction(trans_stripe4, trans_stripe4_desc);
+    // registerTransFunction(trans_block8, trans_block8_desc);
+    // registerTransFunction(trans_stripe4, trans_stripe4_desc);
 
 }
 
