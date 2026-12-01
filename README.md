@@ -6,8 +6,8 @@ Coursework for **CS 612: Computer Systems** at the Indian Institute of Technolog
 
 ## Contents
 
-| # | Assignment | Language | Folder | Status |
-|---|------------|----------|--------|--------|
+| # | Assignment | Language | Folder |
+|---|------------|----------|--------|
 | 0 | Sorted doubly linked list with strict memory safety | C | [`a0-linkedlist/`](a0-linkedlist) |
 | 1 | Data Lab: bit-level integer puzzles | C | [`a1-datalab/`](a1-datalab) |
 | 2 | Bomb Lab: reverse engineering an x86-64 binary | x86-64 / gdb | [`a2-bomblab/`](a2-bomblab) |
