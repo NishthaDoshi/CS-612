@@ -8,12 +8,12 @@ Coursework for **CS 612: Computer Systems** at the Indian Institute of Technolog
 
 | # | Assignment | Language | Folder |
 |---|------------|----------|--------|
-| 0 | Sorted doubly linked list with strict memory safety | C | [`a0-linkedlist/`](a0-linkedlist) |
-| 1 | Data Lab: bit-level integer puzzles | C | [`a1-datalab/`](a1-datalab) |
-| 2 | Bomb Lab: reverse engineering an x86-64 binary | x86-64 / gdb | [`a2-bomblab/`](a2-bomblab) |
-| 3 | Cache Lab: cache simulator and cache-friendly transpose | C | [`a3-cachelab/`](a3-cachelab) |
-| 4 | Dynamic memory allocation | C | [`a4-malloc/`](a4-malloc) |
-| 5 | Concurrent linked lists: global lock vs hand-over-hand | C++ | [`a5-concurrent-lists/`](a5-concurrent-lists) |
+| 0 | Sorted doubly linked list with strict memory safety | C | [`A0-Memory-Safe-Linkedlist/`](A0-Memory-Safe-Linkedlist) |
+| 1 | Data Lab: bit-level integer puzzles | C | [`A1-Data-lab/`](A1-Data-lab) |
+| 2 | Bomb Lab: reverse engineering an x86-64 binary | x86-64 / gdb | [`A2-Bomb-lab/`](A2-Bomb-lab) |
+| 3 | Cache Lab: cache simulator and cache-friendly transpose | C | [`A3-Cache-lab/`](A3-Cache-lab) |
+| 4 | Dynamic memory allocation | C | [`A4-Dynamic-memory-allocation/`](A4-Dynamic-memory-allocation) |
+| 5 | Concurrent linked lists: global lock vs hand-over-hand | C++ | [`A5-Concurrent-lists/`](A5-Concurrent-lists) |
 
 ---
 
