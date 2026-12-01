@@ -71,7 +71,7 @@ Explicit free-list allocator plus analysis of glibc behaviour and a set of memor
 
 Two thread-safe sorted linked lists in C++: one protected by a **single global lock**, one using **hand-over-hand (lock coupling)**. A benchmark measures throughput (ops/sec) for 1 to 64 threads.
 
-![Throughput of the two lists on an M1 Air (8 cores), 20% updates](a5-concurrent-lists/throughput.png)
+![Throughput of the two lists on an M1 Air (8 cores), 20% updates](A5-Concurrent-lists/throughput.png)
 
 **Result (M1 Air, 8 cores, 20% updates):** the global lock beat hand-over-hand at every thread count, by roughly 5x at 1 thread and 8x at 64. Both lists lost throughput as threads were added, and flattened out once threads outnumbered the 8 cores.
 
